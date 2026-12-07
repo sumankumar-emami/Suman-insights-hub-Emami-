@@ -10,7 +10,7 @@ Conventional Commit message.
 
 **Evidence (paste command and output or add a screenshot):**
 
-_Complete after running the drill._
+_recording this drill on drill/week-1-practice._
 
 ## B. Correct a commit message
 
