@@ -25,7 +25,7 @@ Make a small commit with an intentionally incorrect message, then use
 
 **Evidence (paste command and output or add a screenshot):**
 
-_Complete after running the drill._
+Practice change: correcting a commit message with git commit --amend.
 
 ## C. Resolve the seeded merge conflict
 
