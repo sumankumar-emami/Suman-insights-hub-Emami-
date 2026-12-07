@@ -71,7 +71,7 @@ rewriting history.
 
 **Evidence (paste command and output or add a screenshot):**
 
-Practice change: commit then revert this line for Drill D.
+_Complete after running the drill._
 
 ## E. Merge versus rebase
 
