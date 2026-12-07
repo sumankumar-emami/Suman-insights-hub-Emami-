@@ -71,7 +71,24 @@ rewriting history.
 
 **Evidence (paste command and output or add a screenshot):**
 
-_Complete after running the drill._
+```text
+> git commit -m "docs: temporary drill D change"
+ruff.................................................(no files to check)Skipped
+black................................................(no files to check)Skipped
+prettier.............................................(no files to check)Skipped
+eslint...............................................(no files to check)Skipped
+[drill/week-1-practice f1ae0ca] docs: temporary drill D change
+1 file changed, 1 insertion(+), 1 deletion(-)
+> git revert --no-edit f1ae0ca
+[drill/week-1-practice b053153] Revert "docs: temporary drill D change"
+Date: Mon Dec 7 21:50:53 2026 +0530
+1 file changed, 1 insertion(+), 1 deletion(-)
+> git --no-pager log -2 --oneline
+b053153 (HEAD -> drill/week-1-practice) Revert "docs: temporary drill D change"
+f1ae0ca docs: temporary drill D change
+> git status --short --branch
+## drill/week-1-practice
+```
 
 ## E. Merge versus rebase
 
