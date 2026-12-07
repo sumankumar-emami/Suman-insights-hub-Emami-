@@ -10,7 +10,13 @@ Conventional Commit message.
 
 **Evidence (paste command and output or add a screenshot):**
 
-_recording this drill on drill/week-1-practice._
+```text
+> git switch -c drill/week-1-practice
+Switched to a new branch 'drill/week-1-practice'
+> git commit -m "docs: record drill A practice"
+[drill/week-1-practice 3bfc75d] docs: record drill A practice
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
 
 ## B. Correct a commit message
 
