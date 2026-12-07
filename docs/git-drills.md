@@ -90,6 +90,8 @@ f1ae0ca docs: temporary drill D change
 ## drill/week-1-practice
 ```
 
+After the drill, the auto-generated revert subject was reworded with interactive rebase before pushing; the final revert commit is `eda8af5` `revert: undo temporary drill D change`.
+
 ## E. Merge versus rebase
 
 In your own words, write at least five lines explaining how merge and rebase
