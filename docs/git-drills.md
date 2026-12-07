@@ -57,7 +57,12 @@ has provided the branch and you have resolved the conflict yourself.
 
 **Evidence (paste command and output or add a screenshot):**
 
-_Complete after resolving the mentor-seeded conflict._
+```text
+> git branch --all --list "*drill/conflict*"
+> git ls-remote --heads origin drill/conflict
+```
+
+**Status: BLOCKED.** Neither check returned a branch/ref. Ask the mentor to provide the seeded drill/conflict branch; do not claim this drill complete or create a substitute conflict.
 
 ## D. Undo a commit with `git revert`
 
