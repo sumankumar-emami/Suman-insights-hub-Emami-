@@ -24,6 +24,31 @@ bash scripts/check_env.sh
 
 On Windows, open Git Bash first if `bash` in PowerShell starts WSL instead.
 
+## Set up the practice tools
+
+From PowerShell at the repository root, create and activate a private Python
+environment, then install the Python test and quality tools:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+```
+
+Install the frontend test and quality tools:
+
+```powershell
+npm install --prefix frontend
+```
+
+Install the Git commit hook and run the warm-up tests:
+
+```powershell
+pre-commit install
+pytest
+npm --prefix frontend test
+```
+
 ## Branch and commit rules
 
 - Keep `main` as the stable branch and use `dev` for work being prepared.
