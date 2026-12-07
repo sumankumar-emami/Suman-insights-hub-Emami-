@@ -98,4 +98,8 @@ history.
 
 **Your explanation (write this yourself):**
 
-_Complete after learning and writing your explanation._
+- Merging combines the work from two different branches while keeping their original commit history intact.
+- When both branches have new changes, Git usually creates an extra "merge commit" to show where they joined, though a simple fast-forward merge does not need one.
+- Rebasing takes the commits from my branch and reapplies them on top of an updated base branch.
+- Because these replayed commits get brand-new IDs, the project history ends up looking like one clean, straight line.
+- As a rule, I avoid rebasing commits I have already pushed and shared, since teammates might be building their work on top of those original commit IDs.
