@@ -25,7 +25,25 @@ Make a small commit with an intentionally incorrect message, then use
 
 **Evidence (paste command and output or add a screenshot):**
 
-Practice change: correcting a commit message with git commit --amend.
+```text
+> git commit -m "wrong message"
+ruff.................................................(no files to check)Skipped
+black................................................(no files to check)Skipped
+prettier.............................................(no files to check)Skipped
+eslint...............................................(no files to check)Skipped
+[drill/week-1-practice da34174] wrong message
+1 file changed, 1 insertion(+), 1 deletion(-)
+> git commit --amend -m "docs: record drill B practice"
+ruff.................................................(no files to check)Skipped
+black................................................(no files to check)Skipped
+prettier.............................................(no files to check)Skipped
+eslint...............................................(no files to check)Skipped
+[drill/week-1-practice fed8b03] docs: record drill B practice
+Date: Mon Dec 7 21:35:03 2026 +0530
+1 file changed, 1 insertion(+), 1 deletion(-)
+> git --no-pager log -1 --oneline
+fed8b03 (HEAD -> drill/week-1-practice) docs: record drill B practice
+```
 
 ## C. Resolve the seeded merge conflict
 
