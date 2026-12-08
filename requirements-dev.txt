@@ -1,4 +1,6 @@
 black>=24.0
+pandas>=2.2
+openpyxl>=3.1
 pre-commit>=3.0
 pytest>=8.0
 ruff>=0.6
