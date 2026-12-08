@@ -1,3 +1,3 @@
 # Drill notes
 
-Line 1: original version.
+Line 1: changed on drill/conflict (version A).
