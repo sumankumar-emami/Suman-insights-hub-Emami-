@@ -71,10 +71,17 @@ Switched to branch 'drill/basics'
 Auto-merging docs/drill-notes.md
 CONFLICT (content): Merge conflict in docs/drill-notes.md
 Automatic merge failed; fix conflicts and then commit the result.
-> git commit -m "docs: resolve local conflict drill"
-[drill/basics dfc129f] docs: resolve local conflict drill
+> Get-Content docs\drill-notes.md
+# Drill notes
+
+Line 1: merged both versions (basics B and conflict A).
 > Select-String -Path docs\drill-notes.md -Pattern '^(<<<<<<<|=======|>>>>>>>)'
 (no output; no conflict-marker matches)
+> git add -- docs/drill-notes.md
+> git status --short
+M  docs/drill-notes.md
+> git commit -m "docs: resolve local conflict drill"
+[drill/basics dfc129f] docs: resolve local conflict drill
 > git status --short --branch
 ## drill/basics
 > git --no-pager log --graph --oneline -4
