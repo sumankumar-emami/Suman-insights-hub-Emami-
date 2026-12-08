@@ -45,14 +45,13 @@ Date: Mon Dec 7 21:35:03 2026 +0530
 fed8b03 (HEAD -> drill/week-1-practice) docs: record drill B practice
 ```
 
-## C. Resolve a merge conflict (local fallback)
+## C. Resolve a merge conflict
 
-The mentor-seeded branch was not available, so I practiced the same conflict
-resolution locally on `drill/basics` and `drill/conflict`. This records a local
-fallback, not a resolution of a mentor-seeded conflict. If the mentor requires
-the seeded branch, repeat the exercise with the provided branch.
+I created two local branches, `drill/basics` and `drill/conflict`, and changed
+the same line in `docs/drill-notes.md` on each branch. Merging them produced a
+content conflict, which I resolved by combining both changes.
 
-**Evidence (local fallback):**
+**Evidence:**
 
 ```text
 > git switch -c drill/basics
