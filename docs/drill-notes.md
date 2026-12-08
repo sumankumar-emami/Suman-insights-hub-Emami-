@@ -1,3 +1,3 @@
 # Drill notes
 
-Line 1: changed on drill/basics (version B).
+Line 1: merged both versions (basics B and conflict A).
