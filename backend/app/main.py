@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .config import CORS_ORIGINS, SALES_CSV_PATH
+from .config import CORS_ORIGINS, DATABASE_URL, REPOSITORY, SALES_CSV_PATH
+from .database import create_database_engine
+from .repositories.postgres_sales_repository import PostgresSalesRepository
 from .repositories.sales_repository import SalesRepository
 from .routers import router
 from .schemas.models import HealthResponse
@@ -15,9 +17,27 @@ from .services.sales_service import SalesService
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    repository = SalesRepository(SALES_CSV_PATH)
+    if REPOSITORY == "file":
+        repository = SalesRepository(SALES_CSV_PATH)
+        engine = None
+    elif REPOSITORY == "postgres":
+        if not DATABASE_URL:
+            raise RuntimeError("DATABASE_URL must be set when REPOSITORY=postgres")
+        engine = create_database_engine(DATABASE_URL)
+        repository = PostgresSalesRepository(engine)
+    else:
+        raise RuntimeError(
+            "REPOSITORY must be either 'file' or 'postgres', got {!r}".format(
+                REPOSITORY
+            )
+        )
+
     application.state.sales_service = SalesService(repository)
-    yield
+    try:
+        yield
+    finally:
+        if engine is not None:
+            engine.dispose()
 
 
 app = FastAPI(
