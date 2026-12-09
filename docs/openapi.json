@@ -9,6 +9,7 @@
     "/health": {
       "get": {
         "summary": "Check API health",
+        "description": "Return a simple status indicating that the API is responding.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -391,13 +392,20 @@
       "get": {
         "tags": ["masters"],
         "summary": "List regions",
+        "description": "Return the distinct region names found in the sales data.",
         "operationId": "get_regions_regions_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get Regions Regions Get"
+                }
               }
             }
           }
@@ -408,13 +416,20 @@
       "get": {
         "tags": ["masters"],
         "summary": "List brands",
+        "description": "Return the distinct brand names found in the sales data.",
         "operationId": "get_brands_brands_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get Brands Brands Get"
+                }
               }
             }
           }
@@ -425,13 +440,20 @@
       "get": {
         "tags": ["masters"],
         "summary": "List SKU codes",
+        "description": "Return the distinct SKU codes found in the sales data.",
         "operationId": "get_skus_skus_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get Skus Skus Get"
+                }
               }
             }
           }
@@ -442,13 +464,20 @@
       "get": {
         "tags": ["masters"],
         "summary": "List distributors",
+        "description": "Return the distinct distributor names found in the sales data.",
         "operationId": "get_distributors_distributors_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get Distributors Distributors Get"
+                }
               }
             }
           }

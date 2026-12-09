@@ -1,9 +1,10 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import CORS_ORIGINS, SALES_CSV_PATH
 from .repositories.sales_repository import SalesRepository
@@ -14,9 +15,8 @@ from .services.sales_service import SalesService
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    if not hasattr(application.state, "sales_service"):
-        repository = SalesRepository(SALES_CSV_PATH)
-        application.state.sales_service = SalesService(repository)
+    repository = SalesRepository(SALES_CSV_PATH)
+    application.state.sales_service = SalesService(repository)
     yield
 
 
@@ -26,9 +26,6 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
-
-startup_repository = SalesRepository(SALES_CSV_PATH)
-app.state.sales_service = SalesService(startup_repository)
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,8 +51,8 @@ async def validation_exception_handler(
     )
 
 
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, exception: HTTPException):
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exception: StarletteHTTPException):
     detail = exception.detail
     if isinstance(detail, dict) and "code" in detail and "message" in detail:
         content = {"error": detail}
@@ -73,6 +70,7 @@ async def http_exception_handler(request: Request, exception: HTTPException):
     "/health",
     response_model=HealthResponse,
     summary="Check API health",
+    description="Return a simple status indicating that the API is responding.",
 )
 def health():
     return {"status": "ok"}

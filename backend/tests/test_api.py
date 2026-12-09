@@ -1,7 +1,12 @@
+import pytest
 from app.main import app
 from fastapi.testclient import TestClient
 
-client = TestClient(app)
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 def assert_error_shape(response, status_code):
@@ -13,13 +18,13 @@ def assert_error_shape(response, status_code):
     assert isinstance(body["error"]["message"], str)
 
 
-def test_health_returns_ok():
+def test_health_returns_ok(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_summary_without_filters():
+def test_summary_without_filters(client):
     response = client.get("/sales/summary")
     assert response.status_code == 200
     body = response.json()
@@ -29,7 +34,7 @@ def test_summary_without_filters():
     assert body["groups"] is None
 
 
-def test_summary_grouped_by_region():
+def test_summary_grouped_by_region(client):
     response = client.get("/sales/summary?group_by=region")
     assert response.status_code == 200
     groups = {group["name"]: group["net_value"] for group in response.json()["groups"]}
@@ -41,7 +46,7 @@ def test_summary_grouped_by_region():
     }
 
 
-def test_summary_brand_and_date_filters():
+def test_summary_brand_and_date_filters(client):
     response = client.get(
         "/sales/summary",
         params={
@@ -55,7 +60,7 @@ def test_summary_brand_and_date_filters():
     assert body["net_value"] == 462440.22
 
 
-def test_sales_filters_pagination_and_total():
+def test_sales_filters_pagination_and_total(client):
     response = client.get(
         "/sales",
         params={
@@ -73,7 +78,7 @@ def test_sales_filters_pagination_and_total():
     assert len(body["items"]) == 1
 
 
-def test_sales_second_page():
+def test_sales_second_page(client):
     first = client.get("/sales?page=1&page_size=2")
     second = client.get("/sales?page=2&page_size=2")
     assert first.status_code == 200
@@ -85,38 +90,38 @@ def test_sales_second_page():
     assert first.json()["total"] == 5418
 
 
-def test_page_size_above_maximum_returns_422():
+def test_page_size_above_maximum_returns_422(client):
     assert_error_shape(client.get("/sales?page_size=500"), 422)
 
 
-def test_page_below_one_returns_422():
+def test_page_below_one_returns_422(client):
     assert_error_shape(client.get("/sales?page=0"), 422)
 
 
-def test_invalid_date_returns_422():
+def test_invalid_date_returns_422(client):
     assert_error_shape(client.get("/sales?date_from=2025-13-01"), 422)
 
 
-def test_invalid_region_returns_422():
+def test_invalid_region_returns_422(client):
     assert_error_shape(client.get("/sales?region=Mars"), 422)
 
 
-def test_invalid_channel_returns_422():
+def test_invalid_channel_returns_422(client):
     assert_error_shape(client.get("/sales?channel=Mars"), 422)
 
 
-def test_unknown_sku_returns_404_error_shape():
+def test_unknown_sku_returns_404_error_shape(client):
     assert_error_shape(client.get("/sales?sku_code=NOT-REAL"), 404)
 
 
-def test_reversed_date_range_returns_422_error_shape():
+def test_reversed_date_range_returns_422_error_shape(client):
     assert_error_shape(
         client.get("/sales?date_from=2026-01-02&date_to=2026-01-01"),
         422,
     )
 
 
-def test_master_lists_are_distinct_and_sorted():
+def test_master_lists_are_distinct_and_sorted(client):
     regions = client.get("/regions")
     brands = client.get("/brands")
     skus = client.get("/skus")
@@ -132,7 +137,7 @@ def test_master_lists_are_distinct_and_sorted():
     assert len(distributors.json()) == len(set(distributors.json()))
 
 
-def test_cors_allows_localhost_only():
+def test_cors_allows_localhost_only(client):
     allowed = client.options(
         "/sales",
         headers={
@@ -149,3 +154,7 @@ def test_cors_allows_localhost_only():
     )
     assert allowed.headers.get("access-control-allow-origin") == "http://localhost:3000"
     assert "access-control-allow-origin" not in denied.headers
+
+
+def test_unknown_path_uses_common_error_shape(client):
+    assert_error_shape(client.get("/not-an-endpoint"), 404)
