@@ -110,3 +110,94 @@ black --check backend
 Week 3 request examples are in
 [docs/api-examples.http](docs/api-examples.http). The generated machine-readable
 API definition is in [docs/openapi.json](docs/openapi.json).
+
+## Week 4: PostgreSQL database
+
+Install the pinned API and database packages:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Install Docker Desktop and start it before continuing. From the repository root,
+copy the example environment file once, then use local-only credentials:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The `.env` file is private local configuration and is ignored by Git. Never
+commit it. Commit only `.env.example`, which contains placeholder values.
+
+Start PostgreSQL 16 and build the database:
+
+```powershell
+docker compose up -d
+alembic upgrade head
+python scripts/seed_db.py
+```
+
+The database port is bound to `127.0.0.1`, so it is reachable from this laptop
+but not exposed to other devices on the network.
+
+The workbook in this repository has `README` and `Raw Data` sheets, not five
+separate master sheets. The seed script applies the Week 2 cleaning rules to
+`Raw Data` to derive the region, state, distributor, brand, and SKU masters.
+Sales are then loaded from `data_pipeline/output/clean_sales.csv`.
+
+The seed command can be run again safely. It updates existing master records
+and does not insert a second copy of an invoice.
+
+The expected row counts printed by the seed command are regions 4, states 12,
+distributors 24, brands 8, SKUs 23, and sales 5,418. The sales totals should be
+net value `60984552.24` and 78 returns.
+
+To run the same Week 3 API tests using PostgreSQL, first make sure Docker is
+running, migrations are applied, and the database is seeded. In PowerShell,
+from the repository root:
+
+```powershell
+$env:REPOSITORY = "postgres"
+python -m pytest -q
+```
+
+To start the API using PostgreSQL, from the repository root:
+
+```powershell
+$env:REPOSITORY = "postgres"
+Set-Location backend
+python -m uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to try the endpoints. Stop the server with
+`Ctrl+C` in its terminal when you are finished.
+
+The Week 3 tests remain unchanged. Two additional tests verify that PostgreSQL
+rejects a return with positive quantity and a sale that references a missing
+SKU. To use the original CSV-backed API again in that terminal:
+
+```powershell
+$env:REPOSITORY = "file"
+```
+
+To verify migrations can be rolled back and reapplied, run this only against
+your local practice database:
+
+```powershell
+alembic downgrade base
+alembic upgrade head
+python scripts/seed_db.py
+```
+
+**Important:** downgrading to `base` removes the database tables and their data.
+Run the seed script again after upgrading to restore the sales records.
+
+The captured before/after query plans and their interpretation are in
+[docs/week04-explain.md](docs/week04-explain.md). PostgreSQL used a sequential
+scan for this full-table summary both before and after the index migration,
+which is a valid planner choice for this small dataset.
+
+Useful Week 4 references:
+
+- [Database relationship diagram](docs/erd.md)
+- [Index query plan notes](docs/week04-explain.md)
