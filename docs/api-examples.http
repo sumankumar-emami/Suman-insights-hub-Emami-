@@ -1,0 +1,26 @@
+### Health
+GET http://127.0.0.1:8000/health
+
+### Sales list
+GET http://127.0.0.1:8000/sales?region=West&date_from=2026-09-01&date_to=2026-09-30&page=1&page_size=50
+
+### Sales summary
+GET http://127.0.0.1:8000/sales/summary
+
+### Sales summary grouped by region
+GET http://127.0.0.1:8000/sales/summary?group_by=region
+
+### Sales summary with brand and date filters
+GET http://127.0.0.1:8000/sales/summary?brand=Navratna&date_from=2025-12-01&date_to=2025-12-31
+
+### Regions
+GET http://127.0.0.1:8000/regions
+
+### Brands
+GET http://127.0.0.1:8000/brands
+
+### SKUs
+GET http://127.0.0.1:8000/skus
+
+### Distributors
+GET http://127.0.0.1:8000/distributors

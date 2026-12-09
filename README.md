@@ -65,3 +65,48 @@ npm --prefix frontend test
 - `datasets/` — synthetic datasets only
 - `docs/` — project notes and learning exercises
 - `scripts/` — helper scripts for developers
+
+## Week 3: Run the sales API
+
+From the repository root, install the API dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Start FastAPI from the `backend/` folder:
+
+```powershell
+cd backend
+python -m uvicorn app.main:app --reload
+```
+
+The API is then available at `http://127.0.0.1:8000`. Interactive API
+documentation is at `http://127.0.0.1:8000/docs`.
+
+Main endpoints:
+
+- `GET /health`
+- `GET /sales`
+- `GET /sales/summary`
+- `GET /regions`
+- `GET /brands`
+- `GET /skus`
+- `GET /distributors`
+
+Run API and pipeline tests from the repository root:
+
+```powershell
+python -m pytest -q
+```
+
+Run the required Python quality checks:
+
+```powershell
+ruff check backend
+black --check backend
+```
+
+Week 3 request examples are in
+[docs/api-examples.http](docs/api-examples.http). The generated machine-readable
+API definition is in [docs/openapi.json](docs/openapi.json).
