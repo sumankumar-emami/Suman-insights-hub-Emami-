@@ -32,20 +32,20 @@ docker compose exec db psql -U insights -d emami_insights -c "ANALYZE sales; EXP
 Captured plan:
 
 ```text
-Sort  (cost=219.11..220.39 rows=511 width=36) (actual time=2.733..2.735 rows=18 loops=1)
+Sort  (cost=219.11..220.39 rows=511 width=36) (actual time=3.705..3.707 rows=18 loops=1)
   Sort Key: ((date_trunc('month'::text, (invoice_date)::timestamp with time zone))::date)
   Sort Method: quicksort  Memory: 25kB
   Buffers: shared hit=64
-  ->  HashAggregate  (cost=185.90..196.12 rows=511 width=36) (actual time=2.674..2.680 rows=18 loops=1)
+  ->  HashAggregate  (cost=185.90..196.12 rows=511 width=36) (actual time=3.626..3.632 rows=18 loops=1)
         Group Key: (date_trunc('month'::text, (invoice_date)::timestamp with time zone))::date
         Batches: 1  Memory Usage: 49kB
         Buffers: shared hit=64
-        ->  Seq Scan on sales  (cost=0.00..158.81 rows=5418 width=11) (actual time=0.077..1.653 rows=5418 loops=1)
+        ->  Seq Scan on sales  (cost=0.00..158.81 rows=5418 width=11) (actual time=1.957..2.965 rows=5418 loops=1)
               Buffers: shared hit=64
 Planning:
   Buffers: shared hit=40
-Planning Time: 0.140 ms
-Execution Time: 2.775 ms
+Planning Time: 0.399 ms
+Execution Time: 4.107 ms
 ```
 
 ## After adding the Week 4 indexes
@@ -60,20 +60,20 @@ docker compose exec db psql -U insights -d emami_insights -c "ANALYZE sales; EXP
 Captured plan:
 
 ```text
-Sort  (cost=219.11..220.39 rows=511 width=36) (actual time=1.623..1.624 rows=18 loops=1)
+Sort  (cost=219.11..220.39 rows=511 width=36) (actual time=2.885..2.888 rows=18 loops=1)
   Sort Key: ((date_trunc('month'::text, (invoice_date)::timestamp with time zone))::date)
   Sort Method: quicksort  Memory: 25kB
   Buffers: shared hit=64
-  ->  HashAggregate  (cost=185.90..196.12 rows=511 width=36) (actual time=1.612..1.617 rows=18 loops=1)
+  ->  HashAggregate  (cost=185.90..196.12 rows=511 width=36) (actual time=2.859..2.871 rows=18 loops=1)
         Group Key: (date_trunc('month'::text, (invoice_date)::timestamp with time zone))::date
         Batches: 1  Memory Usage: 49kB
         Buffers: shared hit=64
-        ->  Seq Scan on sales  (cost=0.00..158.81 rows=5418 width=11) (actual time=0.008..1.004 rows=5418 loops=1)
+        ->  Seq Scan on sales  (cost=0.00..158.81 rows=5418 width=11) (actual time=0.012..1.788 rows=5418 loops=1)
               Buffers: shared hit=64
 Planning:
-  Buffers: shared hit=38 read=3
-Planning Time: 0.191 ms
-Execution Time: 1.649 ms
+  Buffers: shared hit=39 read=3
+Planning Time: 0.473 ms
+Execution Time: 2.937 ms
 ```
 
 ## How to read the result honestly

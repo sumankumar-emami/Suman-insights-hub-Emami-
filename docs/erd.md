@@ -1,9 +1,12 @@
 # Sales database entity-relationship diagram
 
-The Week 4 workbook currently contains only the `README` and `Raw Data` sheets.
-It does not contain five separate master sheets. The seed script therefore
-derives the five master lists from the cleaned `Raw Data` rows using the
-project's existing Week 2 cleaning rules.
+The Week 4 master workbook at
+`datasets/week04/week04_sales_masters.xlsx` contains five sheets: `Regions`,
+`States`, `Distributors`, `Brands`, and `SKUs`. The original Week 2 workbook
+contained only `README` and `Raw Data`, so these master sheets were prepared
+from the cleaned project data using the existing Week 2 cleaning rules. The
+seed script reads the five master sheets and then loads transactions from the
+clean sales CSV.
 
 ```mermaid
 erDiagram

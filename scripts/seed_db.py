@@ -18,10 +18,17 @@ from app.config import DATABASE_URL  # noqa: E402
 from app.database import create_database_engine  # noqa: E402
 from app.models import SKU, Brand, Distributor, Region, Sale, State  # noqa: E402
 
-from data_pipeline.clean_sales import clean_sales  # noqa: E402
-
-WORKBOOK_PATH = PROJECT_ROOT / "datasets" / "week02" / "week02_secondary_sales_raw.xlsx"
+MASTER_WORKBOOK_PATH = (
+    PROJECT_ROOT / "datasets" / "week04" / "week04_sales_masters.xlsx"
+)
 CLEAN_CSV_PATH = PROJECT_ROOT / "data_pipeline" / "output" / "clean_sales.csv"
+MASTER_SHEETS = {
+    "Regions": {"region"},
+    "States": {"state", "region"},
+    "Distributors": {"distributor_code", "distributor_name", "state"},
+    "Brands": {"brand"},
+    "SKUs": {"sku_code", "sku_name", "brand"},
+}
 MASTER_TABLES = {
     "regions": Region,
     "states": State,
@@ -46,17 +53,36 @@ def _upsert_by(session: Session, model, key_name: str, values: dict):
 
 
 def _load_master_data():
-    raw_data = pd.read_excel(
-        WORKBOOK_PATH,
-        sheet_name="Raw Data",
+    master_data = pd.read_excel(
+        MASTER_WORKBOOK_PATH,
+        sheet_name=None,
         dtype={
-            "Invoice No": "string",
-            "Dist Code": "string",
-            "SKU Code": "string",
+            "region": "string",
+            "state": "string",
+            "distributor_code": "string",
+            "distributor_name": "string",
+            "brand": "string",
+            "sku_code": "string",
+            "sku_name": "string",
         },
     )
-    cleaned_data, _ = clean_sales(raw_data)
-    return cleaned_data
+    missing_sheets = set(MASTER_SHEETS).difference(master_data)
+    if missing_sheets:
+        raise ValueError(
+            "Master workbook is missing sheets: {}".format(
+                ", ".join(sorted(missing_sheets))
+            )
+        )
+
+    for sheet_name, required_columns in MASTER_SHEETS.items():
+        missing_columns = required_columns.difference(master_data[sheet_name].columns)
+        if missing_columns:
+            raise ValueError(
+                "Sheet {} is missing columns: {}".format(
+                    sheet_name, ", ".join(sorted(missing_columns))
+                )
+            )
+    return master_data
 
 
 def seed_database():
@@ -68,12 +94,12 @@ def seed_database():
     try:
         with Session(engine) as session, session.begin():
             region_ids = {}
-            for name in sorted(masters["region"].dropna().unique()):
+            for name in sorted(masters["Regions"]["region"].dropna().unique()):
                 record = _upsert_by(session, Region, "name", {"name": name})
                 region_ids[name] = record.id
 
             state_ids = {}
-            state_regions = masters[["state", "region"]].drop_duplicates()
+            state_regions = masters["States"].drop_duplicates()
             for row in state_regions.sort_values("state").itertuples(index=False):
                 record = _upsert_by(
                     session,
@@ -84,10 +110,8 @@ def seed_database():
                 state_ids[row.state] = record.id
 
             distributor_ids = {}
-            distributor_rows = masters[
-                ["dist_code", "distributor_name", "state"]
-            ].drop_duplicates()
-            for row in distributor_rows.sort_values("dist_code").itertuples(
+            distributor_rows = masters["Distributors"].drop_duplicates()
+            for row in distributor_rows.sort_values("distributor_code").itertuples(
                 index=False
             ):
                 record = _upsert_by(
@@ -95,20 +119,20 @@ def seed_database():
                     Distributor,
                     "distributor_code",
                     {
-                        "distributor_code": row.dist_code,
+                        "distributor_code": row.distributor_code,
                         "name": row.distributor_name,
                         "state_id": state_ids[row.state],
                     },
                 )
-                distributor_ids[row.dist_code] = record.id
+                distributor_ids[row.distributor_code] = record.id
 
             brand_ids = {}
-            for name in sorted(masters["brand"].dropna().unique()):
+            for name in sorted(masters["Brands"]["brand"].dropna().unique()):
                 record = _upsert_by(session, Brand, "name", {"name": name})
                 brand_ids[name] = record.id
 
             sku_ids = {}
-            sku_rows = masters[["sku_code", "sku_name", "brand"]].drop_duplicates()
+            sku_rows = masters["SKUs"].drop_duplicates()
             for row in sku_rows.sort_values("sku_code").itertuples(index=False):
                 record = _upsert_by(
                     session,

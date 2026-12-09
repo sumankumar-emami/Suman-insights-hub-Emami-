@@ -140,10 +140,15 @@ python scripts/seed_db.py
 The database port is bound to `127.0.0.1`, so it is reachable from this laptop
 but not exposed to other devices on the network.
 
-The workbook in this repository has `README` and `Raw Data` sheets, not five
-separate master sheets. The seed script applies the Week 2 cleaning rules to
-`Raw Data` to derive the region, state, distributor, brand, and SKU masters.
-Sales are then loaded from `data_pipeline/output/clean_sales.csv`.
+The original Week 2 workbook contains `README` and `Raw Data` but no master
+sheets. To provide the five Excel master sheets required for Week 4, the
+repository includes
+[datasets/week04/week04_sales_masters.xlsx](datasets/week04/week04_sales_masters.xlsx)
+with `Regions`, `States`, `Distributors`, `Brands`, and `SKUs` tabs. These
+masters were derived from the cleaned project data using the existing Week 2
+cleaning rules. The seed script reads those five tabs, then reads sales from
+`data_pipeline/output/clean_sales.csv` and maps `dist_code` and `sku_code` to
+their database IDs.
 
 The seed command can be run again safely. It updates existing master records
 and does not insert a second copy of an invoice.
