@@ -12,6 +12,7 @@ venv/
 node_modules/
 .next/
 coverage/
+*.tsbuildinfo
 
 # Local environment and editor files
 .env
