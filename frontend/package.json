@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "typegen": "openapi-typescript ../docs/openapi.json -o ./lib/api-schema.ts"
+    "typegen": "openapi-typescript ../docs/openapi.json -o ./lib/api-schema.ts && prettier --write ./lib/api-schema.ts"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
