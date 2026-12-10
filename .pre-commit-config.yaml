@@ -18,6 +18,6 @@ repos:
         types_or: [javascript, jsx, ts, tsx, json]
       - id: eslint
         name: eslint
-        entry: npm --prefix frontend exec -- eslint
+        entry: npm --prefix frontend exec -- eslint --config frontend/eslint.config.mjs
         language: system
-        types_or: [javascript, jsx, ts, tsx]
+        types_or: [ts, tsx]

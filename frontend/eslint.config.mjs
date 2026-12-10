@@ -1,24 +1,25 @@
-import tsParser from "@typescript-eslint/parser";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
+import { fileURLToPath } from "node:url";
 
-export default [
+import nextVitals from "eslint-config-next/core-web-vitals";
+
+const frontendRoot = fileURLToPath(new URL(".", import.meta.url));
+const config = [
+  ...nextVitals,
   {
-    ignores: ["node_modules/**", "coverage/**"],
+    ignores: [
+      "node_modules/**",
+      ".next/**",
+      "coverage/**",
+      "lib/api-schema.ts",
+    ],
   },
   {
-    files: ["**/*.ts"],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
+    settings: {
+      next: {
+        rootDir: frontendRoot,
       },
-    },
-    plugins: {
-      "@typescript-eslint": tsPlugin,
-    },
-    rules: {
-      ...tsPlugin.configs.recommended.rules,
     },
   },
 ];
+
+export default config;

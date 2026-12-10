@@ -206,3 +206,47 @@ Useful Week 4 references:
 
 - [Database relationship diagram](docs/erd.md)
 - [Index query plan notes](docs/week04-explain.md)
+
+## Week 5: Frontend
+
+The frontend uses Node.js 20.9 or newer. Start the API in one terminal from the
+repository root. For the file-backed API:
+
+```powershell
+python -m pip install -r requirements.txt
+$env:REPOSITORY = "file"
+Set-Location backend
+python -m uvicorn app.main:app --reload
+```
+
+For PostgreSQL instead, start and seed the database using the Week 4 steps, then
+set `$env:REPOSITORY = "postgres"` before starting Uvicorn. The API listens at
+`http://127.0.0.1:8000`.
+
+In a second terminal from the repository root, start the frontend:
+
+```powershell
+Set-Location frontend
+Copy-Item .env.example .env.local
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000/sales`. The example environment file points the
+browser app to the local API; keep any machine-specific values in `.env.local`.
+The backend permits the `http://localhost:3000` browser origin.
+
+Run frontend checks from `frontend/`:
+
+```powershell
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+OpenAPI TypeScript types are generated from
+[docs/openapi.json](docs/openapi.json) with `npm run typegen`.
+
+Responsive screenshots and the Lighthouse accessibility result are recorded in
+[docs/week05/accessibility.md](docs/week05/accessibility.md).
