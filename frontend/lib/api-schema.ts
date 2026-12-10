@@ -64,6 +64,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/kpis": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Calculate sales KPIs
+     * @description Calculate filtered sales, return, quantity, and active-item metrics.
+     */
+    get: operations["sales_kpis_kpis_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/regions": {
     parameters: {
       query?: never;
@@ -182,6 +202,25 @@ export interface components {
        */
       status: "ok";
     };
+    /** KpiSummary */
+    KpiSummary: {
+      /** Net Sales */
+      net_sales: number;
+      /** Quantity */
+      quantity: number;
+      /** Gross Sales */
+      gross_sales: number;
+      /** Returns Value */
+      returns_value: number;
+      /** Return Pct */
+      return_pct: number;
+      /** Active Distributors */
+      active_distributors: number;
+      /** Active Skus */
+      active_skus: number;
+      /** Row Count */
+      row_count: number;
+    };
     /** PaginatedSales */
     PaginatedSales: {
       /** Items */
@@ -234,6 +273,8 @@ export interface components {
     SummaryGroup: {
       /** Name */
       name: string;
+      /** Label */
+      label?: string | null;
       /** Net Value */
       net_value: number;
       /** Quantity */
@@ -335,6 +376,8 @@ export interface operations {
         date_to?: string | null;
         is_return?: boolean | null;
         group_by?: components["schemas"]["GroupByEnum"] | null;
+        order?: ("asc" | "desc") | null;
+        limit?: number | null;
       };
       header?: never;
       path?: never;
@@ -349,6 +392,44 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AggregatedSummary"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  sales_kpis_kpis_get: {
+    parameters: {
+      query?: {
+        region?: components["schemas"]["RegionEnum"] | null;
+        state?: string | null;
+        brand?: string | null;
+        sku_code?: string | null;
+        channel?: components["schemas"]["ChannelEnum"] | null;
+        date_from?: string | null;
+        date_to?: string | null;
+        is_return?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KpiSummary"];
         };
       };
       /** @description Validation Error */

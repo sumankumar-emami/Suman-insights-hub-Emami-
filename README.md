@@ -89,6 +89,7 @@ Main endpoints:
 - `GET /health`
 - `GET /sales`
 - `GET /sales/summary`
+- `GET /kpis`
 - `GET /regions`
 - `GET /brands`
 - `GET /skus`
@@ -250,3 +251,46 @@ OpenAPI TypeScript types are generated from
 
 Responsive screenshots and the Lighthouse accessibility result are recorded in
 [docs/week05/accessibility.md](docs/week05/accessibility.md).
+
+## Week 6: Sales dashboard
+
+Week 6 adds a manager-focused dashboard at `http://localhost:3000/dashboard`.
+Start the CSV-backed API in one PowerShell terminal from the repository root:
+
+```powershell
+$env:REPOSITORY = "file"
+Set-Location backend
+python -m uvicorn app.main:app --reload
+```
+
+In a second PowerShell terminal, start the frontend:
+
+```powershell
+Set-Location frontend
+npm run dev
+```
+
+Keep both terminals running while using the app. The dashboard reads its
+filters from the URL, then requests KPI totals and four summaries in parallel:
+monthly sales, sales by region, top 10 SKUs, and sales by brand. Selecting a
+filter updates all five requests together. Each chart has a data-table view
+that can be used without relying on colour or chart shapes.
+
+Run Week 6 checks from the repository root:
+
+```powershell
+$env:REPOSITORY = "file"
+.\.venv\Scripts\python.exe -m pytest backend\tests -q
+Set-Location frontend
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The Week 6 beginner explanation is in
+[docs/week06-beginner-guide.md](docs/week06-beginner-guide.md). The reflection
+deliverable is
+[docs/midpoint-reflection.md](docs/midpoint-reflection.md); personalize its
+draft before submitting it. Dashboard captures at phone, tablet, and desktop
+widths are in [docs/week06/screenshots.md](docs/week06/screenshots.md).
