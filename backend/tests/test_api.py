@@ -46,6 +46,131 @@ def test_summary_grouped_by_region(client):
     }
 
 
+def test_kpis_without_filters_match_clean_dataset(client):
+    response = client.get("/kpis")
+    assert response.status_code == 200
+    assert response.json() == {
+        "net_sales": 60984552.24,
+        "quantity": 568254,
+        "gross_sales": 61173055.1,
+        "returns_value": 188502.86,
+        "return_pct": 0.31,
+        "active_distributors": 24,
+        "active_skus": 23,
+        "row_count": 5418,
+    }
+
+
+def test_kpis_region_filter_updates_every_metric(client):
+    response = client.get("/kpis?region=South")
+    assert response.status_code == 200
+    assert response.json() == {
+        "net_sales": 15657120.63,
+        "quantity": 143860,
+        "gross_sales": 15710450.67,
+        "returns_value": 53330.04,
+        "return_pct": 0.34,
+        "active_distributors": 6,
+        "active_skus": 23,
+        "row_count": 1376,
+    }
+
+
+def test_kpis_combined_filters_and_inclusive_date_range(client):
+    response = client.get(
+        "/kpis",
+        params={
+            "region": "West",
+            "channel": "Modern Trade",
+            "date_from": "2026-07-01",
+            "date_to": "2026-09-30",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "net_sales": 315032.97,
+        "quantity": 3421,
+        "gross_sales": 315032.97,
+        "returns_value": 0.0,
+        "return_pct": 0.0,
+        "active_distributors": 6,
+        "active_skus": 15,
+        "row_count": 24,
+    }
+
+
+def test_kpis_return_filter_keeps_return_value_positive(client):
+    response = client.get("/kpis?is_return=true")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["net_sales"] == -188502.86
+    assert body["gross_sales"] == 0.0
+    assert body["returns_value"] == 188502.86
+    assert body["return_pct"] == 0.0
+    assert body["row_count"] == 78
+
+
+def test_kpis_no_matching_rows_returns_zero_metrics(client):
+    response = client.get(
+        "/kpis?date_from=2030-01-01&date_to=2030-01-31",
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "net_sales": 0.0,
+        "quantity": 0,
+        "gross_sales": 0.0,
+        "returns_value": 0.0,
+        "return_pct": 0.0,
+        "active_distributors": 0,
+        "active_skus": 0,
+        "row_count": 0,
+    }
+
+
+def test_kpis_rejects_reversed_date_range(client):
+    assert_error_shape(
+        client.get("/kpis?date_from=2026-01-02&date_to=2026-01-01"),
+        422,
+    )
+
+
+def test_summary_top_skus_orders_and_limits_groups(client):
+    response = client.get(
+        "/sales/summary?group_by=sku&order=desc&limit=10",
+    )
+    assert response.status_code == 200
+    groups = response.json()["groups"]
+    assert len(groups) == 10
+    assert groups[0]["name"] == "EM-1007"
+    assert groups[0]["label"] == "Kesh King Ayurvedic Oil 200 ml"
+    assert groups[0]["net_value"] == 3956206.23
+    assert set(groups[0]) == {"name", "label", "net_value", "quantity", "row_count"}
+    assert all(
+        groups[index]["net_value"] >= groups[index + 1]["net_value"]
+        for index in range(len(groups) - 1)
+    )
+
+
+def test_summary_region_order_and_limit(client):
+    response = client.get(
+        "/sales/summary?group_by=region&order=desc&limit=2",
+    )
+    assert response.status_code == 200
+    groups = response.json()["groups"]
+    assert [(group["name"], group["net_value"]) for group in groups] == [
+        ("West", 18726486.86),
+        ("South", 15657120.63),
+    ]
+
+
+def test_summary_rejects_group_options_without_group_by(client):
+    assert_error_shape(client.get("/sales/summary?limit=10"), 422)
+
+
+def test_summary_rejects_limit_above_supported_range(client):
+    assert_error_shape(client.get("/sales/summary?group_by=sku&limit=101"), 422)
+
+
 def test_summary_brand_and_date_filters(client):
     response = client.get(
         "/sales/summary",

@@ -40,6 +40,8 @@ class SalesFilters(BaseModel):
 
 class SummaryFilters(SalesFilters):
     group_by: GroupByEnum | None = None
+    order: Literal["asc", "desc"] | None = None
+    limit: int | None = Field(default=None, ge=1, le=100)
 
 
 class PaginationParams(BaseModel):
@@ -72,6 +74,7 @@ class PaginatedSales(BaseModel):
 
 class SummaryGroup(BaseModel):
     name: str
+    label: str | None = None
     net_value: float
     quantity: int
     row_count: int
@@ -82,6 +85,17 @@ class AggregatedSummary(BaseModel):
     quantity: int
     row_count: int
     groups: list[SummaryGroup] | None = None
+
+
+class KpiSummary(BaseModel):
+    net_sales: float
+    quantity: int
+    gross_sales: float
+    returns_value: float
+    return_pct: float
+    active_distributors: int
+    active_skus: int
+    row_count: int
 
 
 class HealthResponse(BaseModel):

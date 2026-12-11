@@ -9,6 +9,7 @@ import { DebouncedDateInput } from "./DebouncedDateInput";
 type FilterBarProps = {
   filters: SalesFilters;
   brands: string[];
+  includeReturn?: boolean;
   onChange: (filters: Partial<SalesFilters>) => void;
   onClear: () => void;
 };
@@ -16,6 +17,7 @@ type FilterBarProps = {
 export function FilterBar({
   filters,
   brands,
+  includeReturn = true,
   onChange,
   onClear,
 }: FilterBarProps) {
@@ -89,27 +91,29 @@ export function FilterBar({
           </select>
         </label>
 
-        <label className="text-sm font-medium text-slate-700">
-          Return
-          <select
-            className="mt-1 block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm"
-            value={
-              filters.is_return === undefined ? "" : String(filters.is_return)
-            }
-            onChange={(event) =>
-              onChange({
-                is_return:
-                  event.target.value === ""
-                    ? undefined
-                    : event.target.value === "true",
-              })
-            }
-          >
-            <option value="">All sales</option>
-            <option value="false">No returns</option>
-            <option value="true">Returns only</option>
-          </select>
-        </label>
+        {includeReturn && (
+          <label className="text-sm font-medium text-slate-700">
+            Return
+            <select
+              className="mt-1 block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm"
+              value={
+                filters.is_return === undefined ? "" : String(filters.is_return)
+              }
+              onChange={(event) =>
+                onChange({
+                  is_return:
+                    event.target.value === ""
+                      ? undefined
+                      : event.target.value === "true",
+                })
+              }
+            >
+              <option value="">All sales</option>
+              <option value="false">No returns</option>
+              <option value="true">Returns only</option>
+            </select>
+          </label>
+        )}
 
         <DebouncedDateInput
           key={`from-${dateResetKey}-${filters.date_from ?? ""}`}

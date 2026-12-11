@@ -1,8 +1,15 @@
-import type { components, paths } from "./api-schema";
+import type { components, operations, paths } from "./api-schema";
 import type { SalesFilters } from "./sales-search";
 
 export type SaleItem = components["schemas"]["SaleItem"];
 export type PaginatedSales = components["schemas"]["PaginatedSales"];
+export type KpiSummary = components["schemas"]["KpiSummary"];
+export type AggregatedSummary = components["schemas"]["AggregatedSummary"];
+
+type SummaryQuery = NonNullable<
+  operations["summarize_sales_sales_summary_get"]["parameters"]["query"]
+>;
+export type DashboardGroupBy = NonNullable<SummaryQuery["group_by"]>;
 
 type SalesQuery = NonNullable<paths["/sales"]["get"]["parameters"]["query"]>;
 type BrandList =
@@ -11,6 +18,11 @@ type BrandList =
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
+
+export type DashboardFilters = Pick<
+  SalesFilters,
+  "region" | "brand" | "channel" | "date_from" | "date_to"
+>;
 
 async function getJson<Response>(
   url: URL,
@@ -27,6 +39,39 @@ async function getJson<Response>(
   }
 
   return (await response.json()) as Response;
+}
+
+function addDashboardFilters(url: URL, filters: DashboardFilters) {
+  if (filters.region) url.searchParams.set("region", filters.region);
+  if (filters.brand) url.searchParams.set("brand", filters.brand);
+  if (filters.channel) url.searchParams.set("channel", filters.channel);
+  if (filters.date_from) url.searchParams.set("date_from", filters.date_from);
+  if (filters.date_to) url.searchParams.set("date_to", filters.date_to);
+}
+
+export async function fetchKpis(
+  filters: DashboardFilters,
+  signal?: AbortSignal,
+): Promise<KpiSummary> {
+  const url = new URL("/kpis", `${API_BASE_URL}/`);
+  addDashboardFilters(url, filters);
+  return getJson<KpiSummary>(url, signal);
+}
+
+export async function fetchSalesSummary(
+  filters: DashboardFilters,
+  groupBy: DashboardGroupBy,
+  options: Pick<SummaryQuery, "order" | "limit"> = {},
+  signal?: AbortSignal,
+): Promise<AggregatedSummary> {
+  const url = new URL("/sales/summary", `${API_BASE_URL}/`);
+  addDashboardFilters(url, filters);
+  url.searchParams.set("group_by", groupBy);
+  if (options.order) url.searchParams.set("order", options.order);
+  if (options.limit !== undefined) {
+    url.searchParams.set("limit", String(options.limit));
+  }
+  return getJson<AggregatedSummary>(url, signal);
 }
 
 export async function fetchSales(

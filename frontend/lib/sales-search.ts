@@ -23,6 +23,16 @@ export const CHANNELS: readonly Channel[] = [
   "General Trade",
   "Modern Trade",
 ];
+export const BRANDS: readonly string[] = [
+  "BoroPlus",
+  "Dermicool",
+  "Fair and Handsome",
+  "He",
+  "Kesh King",
+  "Mentho Plus",
+  "Navratna",
+  "Zandu",
+];
 
 export function readSalesSearch(search: string): SalesSearchState {
   const params = new URLSearchParams(

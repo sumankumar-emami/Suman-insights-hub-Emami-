@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..schemas.models import (
     AggregatedSummary,
+    KpiSummary,
     PaginatedSales,
     PaginationParams,
     SalesFilters,
@@ -57,8 +58,45 @@ def summarize_sales(
     filters: SummaryFilters = Depends(),
     service=Depends(get_sales_service),
 ):
+    if filters.group_by is None and (
+        filters.order is not None or filters.limit is not None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "VALIDATION_ERROR",
+                "message": "order and limit require group_by",
+            },
+        )
     try:
         return service.summarize(filters)
+    except InvalidDateRangeError as error:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "VALIDATION_ERROR",
+                "message": str(error),
+            },
+        ) from error
+    except LookupError as error:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "SKU_NOT_FOUND", "message": f"Unknown sku_code: {error}"},
+        ) from error
+
+
+@router.get(
+    "/kpis",
+    response_model=KpiSummary,
+    summary="Calculate sales KPIs",
+    description="Calculate filtered sales, return, quantity, and active-item metrics.",
+)
+def sales_kpis(
+    filters: SalesFilters = Depends(),
+    service=Depends(get_sales_service),
+):
+    try:
+        return service.kpis(filters)
     except InvalidDateRangeError as error:
         raise HTTPException(
             status_code=422,
